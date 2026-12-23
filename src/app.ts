@@ -10,6 +10,7 @@ import { errorHandler } from "./middleware/error.middleware.js";
 import demoRouter from "./routes/demo.routes.js";
 import productRouter from "./routes/product.routes.js";
 import orderRouter from "./routes/order.routes.js";
+import userRouter from "./routes/user.routes.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use("/health", healthRouter);
 app.use("/api/demo", demoRouter);
 app.use("/api/products", productRouter);
 app.use("/api/orders", orderRouter);
+app.use("/api/users", userRouter);
 
 // Handle unknown routes
 app.use(notFoundHandler);
