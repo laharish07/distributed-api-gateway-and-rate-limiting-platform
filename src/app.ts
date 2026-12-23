@@ -8,6 +8,7 @@ import healthRouter from "./routes/health.routes.js";
 import { notFoundHandler } from "./middleware/not-found.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import demoRouter from "./routes/demo.routes.js";
+import productRouter from "./routes/product.routes.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use(pinoHttp());
 
 app.use("/health", healthRouter);
 app.use("/api/demo", demoRouter);
+app.use("/api/products", productRouter);
 
 // Handle unknown routes
 app.use(notFoundHandler);
