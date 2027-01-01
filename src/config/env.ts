@@ -8,6 +8,7 @@ const envSchema = z.object({
     .default("development"),
   JWT_SECRET: z.string().min(32),
   JWT_EXPIRES_IN: z.string().default("1h"),
+  DATABASE_URL: z.string().url(),
 
   PORT: z.coerce.number().int().positive().default(3000)
 });

@@ -1,18 +1,25 @@
 import app from "./app.js";
 import { env } from "./config/env.js";
+
 import { connectRedis } from "./config/redis.js";
 import redisClient from "./config/redis.js";
 import { generateApiKey } from "./services/api-key.service.js";
+
+import {
+  connectDatabase,
+  disconnectDatabase
+} from "./config/database.js";
+
 
 const startServer = async () => {
   try {
     // Connect to Redis
     await connectRedis();
 
-    // Generate a temporary development API key
-    const developmentKey = generateApiKey("Development Client");
+    // Connect to PostgreSQL
+    await connectDatabase();
 
-    console.log("Development API Key:", developmentKey.apiKey);
+   
 
     // Start API Gateway
     const server = app.listen(env.PORT, () => {
@@ -28,8 +35,16 @@ const startServer = async () => {
           if (redisClient.isOpen) {
             await redisClient.quit();
           }
+
+          await disconnectDatabase();
+        } catch (shutdownError) {
+          console.error("Shutdown error:", shutdownError);
+          process.exitCode = 1;
         } finally {
-          process.exitCode = error ? 1 : 0;
+          if (error) {
+            console.error("Server shutdown error:", error);
+            process.exitCode = 1;
+          }
         }
       });
     };
@@ -39,6 +54,11 @@ const startServer = async () => {
 
   } catch (error) {
     console.error("Gateway startup failed:", error);
+
+    if (redisClient.isOpen) {
+      await redisClient.quit();
+    }
+
     process.exitCode = 1;
   }
 };

@@ -8,11 +8,11 @@ export interface ApiKeyAuthenticatedRequest extends Request {
   };
 }
 
-export const authenticateApiKey = (
+export const authenticateApiKey = async (
   req: Request,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   const apiKey = req.header("x-api-key");
 
   if (!apiKey) {
@@ -23,20 +23,24 @@ export const authenticateApiKey = (
     return;
   }
 
-  const record = verifyApiKey(apiKey);
+  try {
+    const record = await verifyApiKey(apiKey);
 
-  if (!record) {
-    res.status(401).json({
-      success: false,
-      message: "Invalid API key"
-    });
-    return;
+    if (!record) {
+      res.status(401).json({
+        success: false,
+        message: "Invalid or expired API key"
+      });
+      return;
+    }
+
+    (req as ApiKeyAuthenticatedRequest).apiClient = {
+      id: record.id,
+      name: record.name
+    };
+
+    next();
+  } catch (error) {
+    next(error);
   }
-
-  (req as ApiKeyAuthenticatedRequest).apiClient = {
-    id: record.id,
-    name: record.name
-  };
-
-  next();
 };
