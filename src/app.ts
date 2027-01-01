@@ -16,6 +16,9 @@ import { slidingWindowLogRateLimiter } from "./middleware/sliding-window-log.mid
 import {
   slidingWindowCounterRateLimiter
 } from "./middleware/sliding-window-counter.middleware.js";
+import {
+  tokenBucketRateLimiter
+} from "./middleware/token-bucket.middleware.js";
 
 const app = express();
 
@@ -49,7 +52,14 @@ app.use(
   }),
   orderRouter
 );
-app.use("/api/users", userRouter);
+app.use(
+  "/api/users",
+  tokenBucketRateLimiter({
+    capacity: 10,
+    refillRate: 2
+  }),
+  userRouter
+);
 
 // Handle unknown routes
 app.use(notFoundHandler);
