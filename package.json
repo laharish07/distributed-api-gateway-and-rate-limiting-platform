@@ -9,7 +9,9 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "api-key:create": "tsx src/scripts/create-api-key.ts",
+    "api-key:revoke": "tsx src/scripts/revoke-api-key.ts"
   },
   "keywords": [],
   "author": "",
@@ -39,7 +41,7 @@
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
