@@ -11,14 +11,8 @@ import demoRouter from "./routes/demo.routes.js";
 import productRouter from "./routes/product.routes.js";
 import orderRouter from "./routes/order.routes.js";
 import userRouter from "./routes/user.routes.js";
-import { fixedWindowRateLimiter } from "./middleware/fixed-window.middleware.js";
-import { slidingWindowLogRateLimiter } from "./middleware/sliding-window-log.middleware.js";
-import {
-  slidingWindowCounterRateLimiter
-} from "./middleware/sliding-window-counter.middleware.js";
-import {
-  tokenBucketRateLimiter
-} from "./middleware/token-bucket.middleware.js";
+import { createRateLimiter } from "./rate-limiting/rate-limiter.factory.js";
+import { rateLimitPolicies } from "./config/rate-limit-policies.js";
 
 const app = express();
 
@@ -30,34 +24,25 @@ app.use(pinoHttp());
 app.use("/health", healthRouter);
 app.use(
   "/api/demo",
-  fixedWindowRateLimiter({
-    limit: 5,
-    windowMs: 60_000
-  }),
+  createRateLimiter(rateLimitPolicies.demo),
   demoRouter
 );
+
 app.use(
   "/api/products",
-  slidingWindowLogRateLimiter({
-    limit: 5,
-    windowMs: 60_000
-  }),
+  createRateLimiter(rateLimitPolicies.products),
   productRouter
 );
+
 app.use(
   "/api/orders",
-  slidingWindowCounterRateLimiter({
-    limit: 10,
-    windowMs: 60_000
-  }),
+  createRateLimiter(rateLimitPolicies.orders),
   orderRouter
 );
+
 app.use(
   "/api/users",
-  tokenBucketRateLimiter({
-    capacity: 10,
-    refillRate: 2
-  }),
+  createRateLimiter(rateLimitPolicies.users),
   userRouter
 );
 
