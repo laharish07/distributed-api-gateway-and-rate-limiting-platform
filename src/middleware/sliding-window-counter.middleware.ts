@@ -1,21 +1,20 @@
-import type { RequestHandler } from "express";
-
-import {
-  consumeSlidingWindowCounter
-} from "../services/sliding-window-counter.service.js";
+import type { Request, RequestHandler } from "express";
+import { consumeSlidingWindowCounter } from "../services/sliding-window-counter.service.js";
 
 interface SlidingWindowCounterOptions {
   limit: number;
   windowMs: number;
+  keyGenerator: (req: Request) => string;
 }
 
 export const slidingWindowCounterRateLimiter = ({
   limit,
-  windowMs
+  windowMs,
+  keyGenerator
 }: SlidingWindowCounterOptions): RequestHandler => {
   return async (req, res, next) => {
     try {
-      const key = `rate-limit:sliding-counter:${req.ip}`;
+      const key = `rate-limit:${keyGenerator(req)}`;
 
       const result = await consumeSlidingWindowCounter(
         key,

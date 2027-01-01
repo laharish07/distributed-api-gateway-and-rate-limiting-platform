@@ -13,6 +13,9 @@ import orderRouter from "./routes/order.routes.js";
 import userRouter from "./routes/user.routes.js";
 import { createRateLimiter } from "./rate-limiting/rate-limiter.factory.js";
 import { rateLimitPolicies } from "./config/rate-limit-policies.js";
+import { authenticate } from "./middleware/auth.middleware.js";
+import authRouter from "./routes/auth.routes.js";
+import { authenticateApiKey } from "./middleware/api-key.middleware.js";
 
 const app = express();
 
@@ -36,16 +39,19 @@ app.use(
 
 app.use(
   "/api/orders",
+  authenticate,
   createRateLimiter(rateLimitPolicies.orders),
   orderRouter
 );
 
 app.use(
   "/api/users",
+  authenticateApiKey,
   createRateLimiter(rateLimitPolicies.users),
   userRouter
 );
 
+app.use("/api/auth", authRouter);
 // Handle unknown routes
 app.use(notFoundHandler);
 

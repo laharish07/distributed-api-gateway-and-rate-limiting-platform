@@ -6,6 +6,8 @@ const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
+  JWT_SECRET: z.string().min(32),
+  JWT_EXPIRES_IN: z.string().default("1h"),
 
   PORT: z.coerce.number().int().positive().default(3000)
 });

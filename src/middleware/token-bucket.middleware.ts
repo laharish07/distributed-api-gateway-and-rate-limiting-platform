@@ -1,18 +1,20 @@
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 import { consumeToken } from "../services/token-bucket.service.js";
 
 interface TokenBucketOptions {
   capacity: number;
   refillRate: number;
+  keyGenerator: (req: Request) => string;
 }
 
 export const tokenBucketRateLimiter = ({
   capacity,
-  refillRate
+  refillRate,
+  keyGenerator
 }: TokenBucketOptions): RequestHandler => {
   return async (req, res, next) => {
     try {
-      const key = `rate-limit:token-bucket:${req.ip}`;
+      const key = `rate-limit:${keyGenerator(req)}`;
 
       const result = await consumeToken(
         key,

@@ -1,18 +1,20 @@
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 import { consumeSlidingWindowLog } from "../services/sliding-window-log.service.js";
 
 interface SlidingWindowOptions {
   limit: number;
   windowMs: number;
+  keyGenerator: (req: Request) => string;
 }
 
 export const slidingWindowLogRateLimiter = ({
   limit,
-  windowMs
+  windowMs,
+  keyGenerator
 }: SlidingWindowOptions): RequestHandler => {
   return async (req, res, next) => {
     try {
-      const key = `rate-limit:sliding-log:${req.ip}`;
+      const key = `rate-limit:${keyGenerator(req)}`;
 
       const result = await consumeSlidingWindowLog(
         key,
