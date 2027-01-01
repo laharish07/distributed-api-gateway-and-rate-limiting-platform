@@ -12,6 +12,10 @@ import productRouter from "./routes/product.routes.js";
 import orderRouter from "./routes/order.routes.js";
 import userRouter from "./routes/user.routes.js";
 import { fixedWindowRateLimiter } from "./middleware/fixed-window.middleware.js";
+import { slidingWindowLogRateLimiter } from "./middleware/sliding-window-log.middleware.js";
+import {
+  slidingWindowCounterRateLimiter
+} from "./middleware/sliding-window-counter.middleware.js";
 
 const app = express();
 
@@ -29,8 +33,22 @@ app.use(
   }),
   demoRouter
 );
-app.use("/api/products", productRouter);
-app.use("/api/orders", orderRouter);
+app.use(
+  "/api/products",
+  slidingWindowLogRateLimiter({
+    limit: 5,
+    windowMs: 60_000
+  }),
+  productRouter
+);
+app.use(
+  "/api/orders",
+  slidingWindowCounterRateLimiter({
+    limit: 10,
+    windowMs: 60_000
+  }),
+  orderRouter
+);
 app.use("/api/users", userRouter);
 
 // Handle unknown routes
