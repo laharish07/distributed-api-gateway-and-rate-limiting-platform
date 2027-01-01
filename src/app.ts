@@ -11,6 +11,7 @@ import demoRouter from "./routes/demo.routes.js";
 import productRouter from "./routes/product.routes.js";
 import orderRouter from "./routes/order.routes.js";
 import userRouter from "./routes/user.routes.js";
+import { fixedWindowRateLimiter } from "./middleware/fixed-window.middleware.js";
 
 const app = express();
 
@@ -20,7 +21,14 @@ app.use(express.json({ limit: "1mb" }));
 app.use(pinoHttp());
 
 app.use("/health", healthRouter);
-app.use("/api/demo", demoRouter);
+app.use(
+  "/api/demo",
+  fixedWindowRateLimiter({
+    limit: 5,
+    windowMs: 60_000
+  }),
+  demoRouter
+);
 app.use("/api/products", productRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/users", userRouter);
